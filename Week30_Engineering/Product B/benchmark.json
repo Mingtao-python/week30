@@ -1,0 +1,299 @@
+{
+  "method": "keyword/Jaccard with curated query synonyms and stop-word filtering",
+  "query_count": 20,
+  "approved_tool_count": 8,
+  "raw_jaccard_top1_accuracy_before": 0.7,
+  "direct_all_top1_accuracy": 1.0,
+  "dynamic_top1_accuracy": 1.0,
+  "dynamic_recall_at_3": 1.0,
+  "estimated_words_all_tools": 1560,
+  "estimated_words_top3": 450,
+  "estimated_word_reduction": 0.7115,
+  "rows": [
+    {
+      "query": "find a school document about attendance",
+      "expected": "search_documents",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": false,
+      "top1_all": "search_documents",
+      "top3": [
+        "search_documents",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "look up a school handbook rule",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "top1_all": "search_policies",
+      "top3": [
+        "search_policies",
+        "search_calendar",
+        "search_documents"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "check the class timetable",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "top1_all": "get_course_schedule",
+      "top3": [
+        "get_course_schedule",
+        "search_calendar",
+        "create_calendar_event"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "show student progress",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "top1_all": "get_student_progress",
+      "top3": [
+        "get_student_progress"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "create a staff meeting on the calendar",
+      "expected": "create_calendar_event",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": true,
+      "top1_all": "create_calendar_event",
+      "top3": [
+        "create_calendar_event",
+        "search_calendar",
+        "send_message"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "send a message to a parent",
+      "expected": "send_message",
+      "raw_baseline_top1": "send_message",
+      "raw_baseline_ok": true,
+      "top1_all": "send_message",
+      "top3": [
+        "send_message"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "search documents for lab safety",
+      "expected": "search_documents",
+      "raw_baseline_top1": "search_documents",
+      "raw_baseline_ok": true,
+      "top1_all": "search_documents",
+      "top3": [
+        "search_documents",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find the late work policy",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "top1_all": "search_policies",
+      "top3": [
+        "search_policies",
+        "search_calendar",
+        "search_documents"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "when is the next science class",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "top1_all": "get_course_schedule",
+      "top3": [
+        "get_course_schedule",
+        "send_message"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "look at learner grades",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "top1_all": "get_student_progress",
+      "top3": [
+        "get_student_progress",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "add a meeting to the calendar",
+      "expected": "create_calendar_event",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": true,
+      "top1_all": "create_calendar_event",
+      "top3": [
+        "create_calendar_event",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "email a reminder to a parent",
+      "expected": "send_message",
+      "raw_baseline_top1": "find_contact",
+      "raw_baseline_ok": false,
+      "top1_all": "send_message",
+      "top3": [
+        "send_message"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find a worksheet in school files",
+      "expected": "search_documents",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": false,
+      "top1_all": "search_documents",
+      "top3": [
+        "search_documents",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "look for an appointment in calendar",
+      "expected": "search_calendar",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": false,
+      "top1_all": "search_calendar",
+      "top3": [
+        "search_calendar",
+        "create_calendar_event",
+        "search_policies"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "show the lesson schedule",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "top1_all": "get_course_schedule",
+      "top3": [
+        "get_course_schedule",
+        "search_calendar",
+        "create_calendar_event"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "read a learner report",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "top1_all": "get_student_progress",
+      "top3": [
+        "get_student_progress",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "schedule an appointment with a parent",
+      "expected": "create_calendar_event",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": true,
+      "top1_all": "create_calendar_event",
+      "top3": [
+        "create_calendar_event",
+        "search_calendar",
+        "get_course_schedule"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "write a message to the science teacher",
+      "expected": "send_message",
+      "raw_baseline_top1": "find_contact",
+      "raw_baseline_ok": false,
+      "top1_all": "send_message",
+      "top3": [
+        "send_message",
+        "find_contact"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "send a message to my teacher",
+      "expected": "send_message",
+      "raw_baseline_top1": "send_message",
+      "raw_baseline_ok": true,
+      "top1_all": "send_message",
+      "top3": [
+        "send_message",
+        "find_contact"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "reset student passwords",
+      "expected": null,
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": false,
+      "top1_all": null,
+      "top3": [],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    }
+  ]
+}

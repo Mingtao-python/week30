@@ -1,0 +1,305 @@
+{
+  "method": "keyword/Jaccard with curated query synonyms and stop-word filtering",
+  "query_count": 20,
+  "approved_tool_count": 13,
+  "raw_jaccard_top1_accuracy_before": 0.85,
+  "direct_all_top1_accuracy": 0.95,
+  "dynamic_top1_accuracy": 0.95,
+  "dynamic_recall_at_3": 0.95,
+  "estimated_words_all_tools": 2680,
+  "estimated_words_top3": 485,
+  "estimated_word_reduction": 0.819,
+  "rows": [
+    {
+      "query": "find the homework policy",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "top1_all": "search_policies",
+      "top3": [
+        "search_policies",
+        "search_calendar",
+        "search_documents"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "look up my class timetable",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "top1_all": "get_course_schedule",
+      "top3": [
+        "get_course_schedule",
+        "search_calendar",
+        "search_policies"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "search for the exam date",
+      "expected": "search_calendar",
+      "raw_baseline_top1": "search_calendar",
+      "raw_baseline_ok": true,
+      "top1_all": "search_calendar",
+      "top3": [
+        "search_calendar",
+        "search_policies",
+        "search_documents"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find a teacher email address",
+      "expected": "find_contact",
+      "raw_baseline_top1": "find_contact",
+      "raw_baseline_ok": true,
+      "top1_all": "send_message",
+      "top3": [
+        "send_message",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": false,
+      "recall3_ok": false,
+      "failure": "missed"
+    },
+    {
+      "query": "add 12 and 8",
+      "expected": "calculate",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": false,
+      "top1_all": "calculate",
+      "top3": [
+        "calculate"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "weather forecast for Madrid",
+      "expected": "get_weather",
+      "raw_baseline_top1": "get_weather",
+      "raw_baseline_ok": true,
+      "top1_all": "get_weather",
+      "top3": [
+        "get_weather"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "read student grades",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "top1_all": "get_student_progress",
+      "top3": [
+        "get_student_progress",
+        "list_support_resources",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find study help resources",
+      "expected": "list_support_resources",
+      "raw_baseline_top1": "list_support_resources",
+      "raw_baseline_ok": true,
+      "top1_all": "list_support_resources",
+      "top3": [
+        "list_support_resources",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "search the school handbook",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "top1_all": "search_policies",
+      "top3": [
+        "search_policies",
+        "search_calendar",
+        "search_documents"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find documents about safety",
+      "expected": "search_documents",
+      "raw_baseline_top1": "search_documents",
+      "raw_baseline_ok": true,
+      "top1_all": "search_documents",
+      "top3": [
+        "search_documents",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "look for an appointment in calendar",
+      "expected": "search_calendar",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": false,
+      "top1_all": "search_calendar",
+      "top3": [
+        "search_calendar",
+        "create_calendar_event",
+        "search_policies"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "contact the science department",
+      "expected": "find_contact",
+      "raw_baseline_top1": "find_contact",
+      "raw_baseline_ok": true,
+      "top1_all": "find_contact",
+      "top3": [
+        "find_contact"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "calculate 9 times 4",
+      "expected": "calculate",
+      "raw_baseline_top1": "calculate",
+      "raw_baseline_ok": true,
+      "top1_all": "calculate",
+      "top3": [
+        "calculate"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "check the lesson schedule",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "top1_all": "get_course_schedule",
+      "top3": [
+        "get_course_schedule",
+        "search_calendar",
+        "create_calendar_event"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "search school files about exams",
+      "expected": "search_documents",
+      "raw_baseline_top1": "search_documents",
+      "raw_baseline_ok": true,
+      "top1_all": "search_documents",
+      "top3": [
+        "search_documents",
+        "search_policies",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find the support policy",
+      "expected": "search_policies",
+      "raw_baseline_top1": "list_support_resources",
+      "raw_baseline_ok": false,
+      "top1_all": "search_policies",
+      "top3": [
+        "search_policies",
+        "list_support_resources",
+        "search_calendar"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "show learner progress",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "top1_all": "get_student_progress",
+      "top3": [
+        "get_student_progress",
+        "list_support_resources",
+        "update_student_record"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "create a meeting",
+      "expected": "create_calendar_event",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": true,
+      "top1_all": "create_calendar_event",
+      "top3": [
+        "create_calendar_event",
+        "search_calendar",
+        "send_message"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "send a message to my teacher",
+      "expected": "send_message",
+      "raw_baseline_top1": "send_message",
+      "raw_baseline_ok": true,
+      "top1_all": "send_message",
+      "top3": [
+        "send_message",
+        "find_contact"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "remove a file from the mock list",
+      "expected": "delete_file",
+      "raw_baseline_top1": "delete_file",
+      "raw_baseline_ok": true,
+      "top1_all": "delete_file",
+      "top3": [
+        "delete_file",
+        "list_support_resources",
+        "create_calendar_event"
+      ],
+      "top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 30 Tool Hub</title>
+  <style>
+    :root {
+      font: 16px/1.5 system-ui, Segoe UI, sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+    }
+
+    body {
+      max-width: 1080px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    h1 { margin-bottom: 4px; }
+    .muted { color: #5d687b; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      padding: 20px;
+      background: #fff;
+      border: 1px solid #dce3ef;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #17345a0c;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 4px;
+      font-weight: 600;
+    }
+
+    input, select, textarea, button { font: inherit; }
+
+    input, select, textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #b8c4d7;
+      border-radius: 7px;
+    }
+
+    textarea {
+      min-height: 90px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 10px 15px;
+      color: #fff;
+      background: #245bb4;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    button.secondary { background: #52627b; }
+    .list { display: grid; gap: 8px; }
+
+    .tool {
+      padding: 10px;
+      border: 1px solid #e0e6f0;
+      border-radius: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #eef3fb;
+      border-radius: 99px;
+      font-size: 0.85em;
+    }
+
+    .results {
+      min-height: 90px;
+      padding: 14px;
+      overflow: auto;
+      color: #e4efff;
+      white-space: pre-wrap;
+      background: #101a2c;
+      border-radius: 8px;
+    }
+
+    .warning {
+      padding: 8px 12px;
+      background: #fff7e5;
+      border-left: 4px solid #e2a333;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <h1>AI Tool Hub</h1>
+  <p class="muted">
+    A local school demo. Finding a tool and allowing it to run are separate checks.
+  </p>
+  <p class="warning">
+    Fixed demo data only. The role menu is not authentication.
+    High-risk actions ask before running.
+  </p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Find a tool</h2>
+      <label for="role">Demo role</label>
+      <select id="role">
+        <option>student</option>
+        <option>teacher</option>
+        <option>admin</option>
+      </select>
+
+      <label for="query">What do you need?</label>
+      <input id="query" placeholder="e.g. find the school policy">
+      <button id="find">Search tools</button>
+      <div id="candidates" class="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Call a tool</h2>
+      <label for="tool">Approved tools for this role</label>
+      <select id="tool"></select>
+      <div id="schema" class="muted"></div>
+
+      <label for="args">Arguments (JSON)</label>
+      <textarea id="args">{"query":"school safety"}</textarea>
+      <button id="call">Validate and call</button>
+      <div id="confirmation"></div>
+
+      <h3>Result</h3>
+      <pre id="result" class="results">Ready.</pre>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top: 18px">
+    <h2>Tool catalog</h2>
+    <div id="catalog" class="list"></div>
+  </section>
+
+  <section class="card" style="margin-top: 18px">
+    <h2>Recent audit events</h2>
+    <button id="audit" class="secondary">Refresh audit</button>
+    <pre id="auditout" class="results">No events loaded.</pre>
+  </section>
+
+  <script>
+    const element = (id) => document.getElementById(id);
+
+    let visibleTools = [];
+    let pendingChallenge = null;
+    let pendingArguments = null;
+
+    async function getJson(url) {
+      const response = await fetch(url);
+      return response.json();
+    }
+
+    async function postJson(url, data) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      return response.json();
+    }
+
+    function currentDemoActor() {
+      const role = element("role").value;
+      return { role, actor_id: "demo-" + role };
+    }
+
+    function showResult(value) {
+      element("result").textContent = JSON.stringify(value, null, 2);
+    }
+
+    function updateSelectedToolDetails() {
+      const selectedTool = visibleTools.find(
+        (tool) => tool.name === element("tool").value
+      );
+
+      if (!selectedTool) {
+        element("schema").textContent = "";
+        return;
+      }
+
+      const requiredFields = selectedTool.input_schema.required.join(", ");
+      element("schema").textContent =
+        "Risk: " + selectedTool.risk +
+        " · Permission: " + selectedTool.permission +
+        " · Required: " + requiredFields;
+    }
+
+    function renderToolCatalog() {
+      const selector = element("tool");
+      const catalog = element("catalog");
+
+      selector.innerHTML = "";
+      catalog.innerHTML = "";
+
+      for (const tool of visibleTools) {
+        const option = document.createElement("option");
+        option.value = tool.name;
+        option.textContent = tool.name + " · " + tool.risk;
+        selector.append(option);
+
+        const card = document.createElement("div");
+        card.className = "tool";
+
+        const name = document.createElement("b");
+        name.textContent = tool.name + " v" + tool.version;
+
+        const risk = document.createElement("span");
+        risk.className = "pill";
+        risk.textContent = tool.risk;
+
+        const description = document.createElement("p");
+        description.textContent = tool.description;
+
+        card.append(name, " ", risk, description);
+        catalog.append(card);
+      }
+
+      updateSelectedToolDetails();
+    }
+
+    async function refreshToolsForRole() {
+      const role = element("role").value;
+      const result = await getJson(
+        "/api/tools?role=" + encodeURIComponent(role)
+      );
+
+      visibleTools = result.tools;
+      renderToolCatalog();
+      element("confirmation").textContent = "";
+      pendingChallenge = null;
+    }
+
+    async function searchForTools() {
+      const query = encodeURIComponent(element("query").value);
+      const role = encodeURIComponent(element("role").value);
+      const result = await getJson(
+        "/api/discover?q=" + query + "&role=" + role
+      );
+      const resultsArea = element("candidates");
+
+      resultsArea.innerHTML = "";
+      if (result.candidates.length === 0) {
+        resultsArea.textContent =
+          "No approved match. Try different words.";
+        return;
+      }
+
+      for (const tool of result.candidates) {
+        const card = document.createElement("div");
+        card.className = "tool";
+        card.append(
+          tool.name + " · score " + tool.score + " · " +
+          tool.description + " "
+        );
+
+        const chooseButton = document.createElement("button");
+        chooseButton.textContent = "Use this tool";
+        chooseButton.onclick = () => {
+          element("tool").value = tool.name;
+          updateSelectedToolDetails();
+        };
+
+        card.append(chooseButton);
+        resultsArea.append(card);
+      }
+    }
+
+    function showConfirmationButtons(challengeId, argumentsToConfirm) {
+      const confirmationArea = element("confirmation");
+      confirmationArea.innerHTML = "";
+
+      const note = document.createElement("p");
+      note.textContent =
+        "Review the arguments above. This changes mock data only.";
+
+      const confirmButton = document.createElement("button");
+      confirmButton.textContent = "Confirm once";
+      confirmButton.onclick = () =>
+        confirmPendingCall(challengeId, argumentsToConfirm);
+
+      const cancelButton = document.createElement("button");
+      cancelButton.className = "secondary";
+      cancelButton.textContent = "Cancel";
+      cancelButton.onclick = () => cancelPendingCall(challengeId);
+
+      confirmationArea.append(note, confirmButton, cancelButton);
+    }
+
+    async function callSelectedTool() {
+      try {
+        pendingArguments = JSON.parse(element("args").value);
+
+        const result = await postJson("/api/call", {
+          ...currentDemoActor(),
+          name: element("tool").value,
+          arguments: pendingArguments,
+        });
+        showResult(result);
+
+        if (result.kind === "confirmation_required") {
+          pendingChallenge = result.challenge_id;
+          showConfirmationButtons(
+            pendingChallenge,
+            pendingArguments
+          );
+          return;
+        }
+
+        element("confirmation").textContent = "";
+        await refreshAudit();
+      } catch (error) {
+        showResult({
+          ok: false,
+          kind: "invalid_json",
+          message: error.message,
+        });
+      }
+    }
+
+    async function confirmPendingCall(challengeId, argumentsToConfirm) {
+      const approval = await postJson("/api/approve", {
+        ...currentDemoActor(),
+        challenge_id: challengeId,
+        confirmed: true,
+      });
+
+      if (!approval.ok) {
+        showResult(approval);
+        return;
+      }
+
+      const result = await postJson("/api/call", {
+        ...currentDemoActor(),
+        name: element("tool").value,
+        arguments: argumentsToConfirm,
+        approval_id: approval.approval_id,
+      });
+
+      showResult(result);
+      element("confirmation").textContent = "";
+      pendingChallenge = null;
+      await refreshAudit();
+    }
+
+    async function cancelPendingCall(challengeId) {
+      const result = await postJson("/api/approve", {
+        ...currentDemoActor(),
+        challenge_id: challengeId,
+        confirmed: false,
+      });
+
+      showResult(result);
+      element("confirmation").textContent = "";
+      pendingChallenge = null;
+    }
+
+    async function refreshAudit() {
+      const result = await getJson("/api/audit");
+      element("auditout").textContent = JSON.stringify(
+        result.events,
+        null,
+        2
+      );
+    }
+
+    element("role").onchange = refreshToolsForRole;
+    element("tool").onchange = updateSelectedToolDetails;
+    element("find").onclick = searchForTools;
+    element("call").onclick = callSelectedTool;
+    element("audit").onclick = refreshAudit;
+
+    refreshToolsForRole();
+  </script>
+</body>
+</html>
+

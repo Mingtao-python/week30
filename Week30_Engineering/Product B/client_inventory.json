@@ -1,0 +1,11 @@
+[
+  {"name":"search_documents","purpose":"Find approved school material","risk":"low","permission":"documents:read","roles":["student","teacher","admin"]},
+  {"name":"search_policies","purpose":"Find handbook guidance","risk":"low","permission":"policies:read","roles":["student","teacher","admin"]},
+  {"name":"search_calendar","purpose":"Search the read-only school calendar","risk":"low","permission":"calendar:read","roles":["student","teacher","admin"]},
+  {"name":"find_contact","purpose":"Find a school contact by name or department","risk":"low","permission":"directory:read","roles":["student","teacher","admin"]},
+  {"name":"get_course_schedule","purpose":"Read course timetable","risk":"low","permission":"courses:read","roles":["student","teacher","admin"]},
+  {"name":"get_student_progress","purpose":"Read demo progress","risk":"medium","permission":"students:progress:read","roles":["teacher","admin"]},
+  {"name":"create_calendar_event","purpose":"Create a mock calendar entry","risk":"high","permission":"calendar:write","roles":["teacher","admin"],"confirmation":true},
+  {"name":"send_message","purpose":"Create a mock message record","risk":"high","permission":"message:send","roles":["teacher","admin"],"confirmation":true}
+]
+

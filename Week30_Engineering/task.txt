@@ -1,0 +1,181 @@
+Engineering Assignment
+Repository Name: Week30_Engineering
+
+Implementation 1 — ToolSpec & Registry
+Create ToolSpec.
+Register/list/get tools.
+Reject duplicate/invalid registrations.
+Support version/risk/permission metadata.
+Write tests.
+Implementation 2 — Discovery Engine
+Implement keyword or Jaccard baseline.
+Return ranked top-k.
+Create 20+ benchmark queries.
+Calculate top-1 and recall@3.
+Analyse errors.
+Implementation 3 — Invocation Gateway
+Validate arguments.
+Check allowlist/authorization.
+Call local/mock tools.
+Handle timeout/errors.
+Return structured results.
+Implementation 4 — Side-effect Safety
+Classify tool risk.
+Require confirmation for at least one side-effecting tool.
+Prevent unsafe automatic retry.
+Log authorization/confirmation decisions.
+Implementation 5 — MCP Comparison
+Use an official/current MCP SDK or documentation example only after core implementation.
+Map your registry/discovery/call concepts to MCP equivalents.
+Document differences and current protocol-version assumptions.
+Product AAcademic Product
+AI Tool Hub
+
+Registry with at least 12 tools; tools may be local/mock/controlled.
+Tool metadata: name, description, version, input schema, risk and permission requirements.
+Search/discovery returning ranked candidates.
+At least one discovery benchmark.
+Schema validation before invocation.
+Authorization/allowlist layer.
+At least one read-only and one side-effecting tool.
+Human confirmation for high-impact action.
+Structured success/error results.
+Audit log.
+Tool/version visibility.
+Architecture diagram: User/Model → Discovery → Policy → Tool Gateway → Tool Server/Function.
+Security report covering malicious description, over-privilege, parameter manipulation and unsafe retries.
+README explaining MCP, Registry, Discovery, Protocol and Tool Ecosystem in the student's own words.
+Product BReal Client Project
+Professional Practice — Internal AI Tool Gateway
+
+Client requirements and tool inventory.
+Normalized tool contracts.
+Registry/governance policy.
+Discovery strategy.
+Permission/risk model.
+Invocation gateway.
+At least three integrated controlled tools.
+Benchmark/test suite.
+Failure/error taxonomy.
+Security controls.
+Before/after analysis of direct-all-tools vs filtered discovery.
+README + architecture + test report + security report.
+
+Week Reflection
+Academic Reflection
+Why is MCP a protocol problem rather than merely an LLM feature?
+What remains important if MCP is replaced by another protocol?
+Why can exposing every available tool reduce system quality?
+Why is discovery not authorization?
+Which tool-use failure should be measured separately from model reasoning?
+Professional Reflection
+Would you allow a client agent to install/call any public registry tool automatically? Why?
+How would you decide whether a tool needs human confirmation?
+What information is necessary to debug a wrong tool call?
+How would you migrate if a protocol version changes?
+Assessment
+✓ Explain MCP architecture and current request/discovery concepts.
+✓ Explain Tool Registry and why registry presence is not trust.
+✓ Implement and evaluate Tool Discovery.
+✓ Design structured tool schemas and invocation flow.
+✓ Separate discovery, authorization and execution.
+✓ Handle errors, timeout/retry and side-effect safety.
+✓ Analyse malicious tool descriptions and over-privilege.
+✓ Build AI Tool Hub.
+✓ Explain the role of Tool Registry in a scalable AI Tool Ecosystem.
+✓ Design a simple AI Tool Calling architecture independently.
+Exit Criteria
+Can independently design a registry → discovery → policy → invocation tool architecture.
+Can implement a small tool registry/discovery/gateway without relying on an agent framework.
+Can explain how MCP standardizes interoperable tool access and identify protocol-specific vs general concepts.
+Can benchmark tool discovery and diagnose discovery/selection/parameter/execution failures.
+Can protect side-effecting tools using validation, least privilege and human confirmation.
+Can complete AI Tool Hub to engineering-delivery standard.
+Completes Module 1 readiness: Agent, Workflow, LLM, Advanced RAG and MCP foundation.
+Ready for Week31: FastAPI, REST API, JSON, File Upload and Background Task.
+
+Task — Mini Tool Protocol
+Real Client Background
+
+A small AI application needs calculator, local document search and study-plan tools. The team currently hard-codes each call differently.
+
+Your Tasks
+
+Define a common ToolSpec.
+Create JSON-like input schemas for three tools.
+Implement registry/list/call logic.
+Reject unknown tools and invalid arguments.
+Return structured errors.
+Draw the protocol sequence.
+Explain what your mini protocol lacks compared with a mature standard.
+
+Task — Private Tool Registry Design
+Real Client Background
+
+A school wants an internal AI system with 20 approved tools and does not want arbitrary public tools automatically available.
+
+Your Tasks
+
+Design registry metadata.
+Define approved/pending/blocked states.
+Add version information.
+Define who may publish/update tools.
+Define search/filter rules.
+Separate 'discoverable' from 'allowed to execute'.
+Create a threat model for malicious or impersonated tool entries.
+Task — Tool Discovery Benchmark
+Real Client Background
+
+A Tool Hub has 25 tools. Sending all 25 to the LLM is becoming inefficient.
+
+Your Tasks
+
+Create 25 realistic tool descriptors.
+Create at least 20 user-intent test cases with expected tools.
+Implement a baseline discovery algorithm without an agent framework.
+Return top-3 candidates.
+Calculate top-1 accuracy and recall@3.
+Analyse at least five failures.
+Improve descriptions or ranking and compare before/after.
+Task — Safe Tool Invocation Pipeline
+Real Client Background
+
+An AI assistant can search documents, create calendar events and send messages.
+
+Your Tasks
+
+Classify tools by read-only vs side-effecting.
+Define schemas.
+Add authorization checks.
+Add confirmation/HITL for high-impact actions.
+Add timeout/error handling.
+Add unique request IDs.
+Prevent automatic retry of unsafe side effects.
+Write an audit record for every call.
+Task — MCP / Tool Integration Prototype
+Real Client Background
+
+A client has several internal services and wants an AI assistant to discover and call them through a consistent interface instead of bespoke integrations.
+
+Your Tasks
+
+Inventory 5–8 capabilities.
+Normalize them into tool schemas.
+Implement registry/discovery.
+Add permission/risk metadata.
+Connect at least three local/mock tools.
+Create a tool-selection benchmark.
+Log calls and failures.
+Document how the design could map to MCP.
+★★★★ Task — Large Tool Catalog Audit
+Real Client Background
+
+A client's agent has dozens of tools and frequently chooses the wrong one.
+
+Your Tasks
+
+Measure catalog size and description-token overhead.
+Create expected-tool test cases.
+Classify failures: discovery, selection, argument, authorization, execution.
+Reduce candidate tools dynamically.
+Compare accuracy and token overhead.
