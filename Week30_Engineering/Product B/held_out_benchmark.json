@@ -1,0 +1,317 @@
+{
+  "method": "deterministic keyword retrieval; full-catalog vs top-3 candidate list",
+  "interpretation": "Both conditions use the same ranker. This measures retrieval and catalog-size reduction, not direct-all-tools vs LLM selection accuracy.",
+  "query_count": 20,
+  "approved_tool_count": 8,
+  "raw_jaccard_top1_accuracy_before": 0.7,
+  "full_catalog_retrieval_top1_accuracy": 0.8,
+  "top3_candidate_retrieval_top1_accuracy": 0.8,
+  "top3_candidate_recall": 0.95,
+  "estimated_words_all_tools": 1560,
+  "estimated_words_top3": 417,
+  "estimated_word_reduction": 0.7327,
+  "rows": [
+    {
+      "query": "retrieve a school document about fire drills",
+      "expected": "search_documents",
+      "raw_baseline_top1": "search_documents",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "search_documents",
+      "top3_candidates": [
+        "search_documents",
+        "get_course_schedule",
+        "search_policies"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "what is the absence rule in the handbook",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
+        "search_policies",
+        "send_message"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "which events are on the school calendar this week",
+      "expected": "search_calendar",
+      "raw_baseline_top1": "search_calendar",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "search_calendar",
+      "top3_candidates": [
+        "search_calendar",
+        "get_course_schedule",
+        "search_policies"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "look up an email for Ms Rivera in the directory",
+      "expected": "find_contact",
+      "raw_baseline_top1": "find_contact",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
+        "send_message",
+        "find_contact",
+        "search_policies"
+      ],
+      "full_catalog_top1_ok": false,
+      "top3_candidate_top1_ok": false,
+      "recall3_ok": true,
+      "failure": "ranked_below_first"
+    },
+    {
+      "query": "find the timetable for chemistry",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "get_course_schedule",
+      "top3_candidates": [
+        "get_course_schedule",
+        "search_policies",
+        "search_calendar"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "review the grades recorded for learner L204",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "get_student_progress",
+      "top3_candidates": [
+        "get_student_progress"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "add a parent conference to the calendar on 2026-12-10 at 15:30",
+      "expected": "create_calendar_event",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "create_calendar_event",
+      "top3_candidates": [
+        "create_calendar_event",
+        "search_calendar"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "send a note to the guardian about tomorrow's trip",
+      "expected": "send_message",
+      "raw_baseline_top1": "send_message",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
+        "send_message"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "search the staff safety document",
+      "expected": "search_documents",
+      "raw_baseline_top1": "search_documents",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "search_documents",
+      "top3_candidates": [
+        "search_documents",
+        "search_policies",
+        "search_calendar"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "find guidance about late arrivals in school rules",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
+        "search_policies",
+        "get_course_schedule",
+        "search_calendar"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "show calendar events for the next holiday",
+      "expected": "search_calendar",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": false,
+      "full_catalog_top1": "search_calendar",
+      "top3_candidates": [
+        "search_calendar",
+        "create_calendar_event"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "get contact details for the library coordinator",
+      "expected": "find_contact",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": false,
+      "full_catalog_top1": "get_course_schedule",
+      "top3_candidates": [
+        "get_course_schedule",
+        "find_contact",
+        "get_student_progress"
+      ],
+      "full_catalog_top1_ok": false,
+      "top3_candidate_top1_ok": false,
+      "recall3_ok": true,
+      "failure": "ranked_below_first"
+    },
+    {
+      "query": "what time is the algebra lesson",
+      "expected": "get_course_schedule",
+      "raw_baseline_top1": "get_course_schedule",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "get_course_schedule",
+      "top3_candidates": [
+        "get_course_schedule",
+        "send_message"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "read progress for student M18",
+      "expected": "get_student_progress",
+      "raw_baseline_top1": "get_student_progress",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "get_student_progress",
+      "top3_candidates": [
+        "get_student_progress",
+        "search_calendar"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "create a staff briefing event for 2026-12-11 at 08:15",
+      "expected": "create_calendar_event",
+      "raw_baseline_top1": "create_calendar_event",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "create_calendar_event",
+      "top3_candidates": [
+        "create_calendar_event",
+        "search_calendar",
+        "send_message"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "email the coach a quick update",
+      "expected": "send_message",
+      "raw_baseline_top1": "find_contact",
+      "raw_baseline_ok": false,
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
+        "send_message",
+        "find_contact"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "locate the policy for borrowing tablets",
+      "expected": "search_policies",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": true,
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
+        "search_policies"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    },
+    {
+      "query": "search for the library's device guide",
+      "expected": "search_documents",
+      "raw_baseline_top1": "search_policies",
+      "raw_baseline_ok": false,
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
+        "search_policies",
+        "search_calendar",
+        "search_documents"
+      ],
+      "full_catalog_top1_ok": false,
+      "top3_candidate_top1_ok": false,
+      "recall3_ok": true,
+      "failure": "ranked_below_first"
+    },
+    {
+      "query": "show upcoming parent meetings",
+      "expected": "search_calendar",
+      "raw_baseline_top1": null,
+      "raw_baseline_ok": false,
+      "full_catalog_top1": null,
+      "top3_candidates": [],
+      "full_catalog_top1_ok": false,
+      "top3_candidate_top1_ok": false,
+      "recall3_ok": false,
+      "failure": "missed"
+    },
+    {
+      "query": "write to a family about a revised pickup time",
+      "expected": "send_message",
+      "raw_baseline_top1": null,
+      "raw_baseline_ok": false,
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
+        "send_message"
+      ],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
+      "recall3_ok": true,
+      "failure": null
+    }
+  ]
+}

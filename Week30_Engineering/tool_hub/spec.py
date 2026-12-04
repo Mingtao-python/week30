@@ -1,12 +1,16 @@
 """Tool metadata and the small JSON-schema validator used by the hub."""
 
 from dataclasses import dataclass
+import json
 import re
 from typing import Any
 
 ROLES = {"student", "teacher", "admin"}
 RISK_LEVELS = {"low", "medium", "high"}
 TOOL_STATES = {"pending", "approved", "blocked"}
+SENSITIVE_RESULT_FIELDS = {
+    "password", "password_hash", "secret", "token", "api_key", "credential",
+}
 
 
 @dataclass(frozen=True)
@@ -17,12 +21,14 @@ class ToolSpec:
     description: str
     version: str
     input_schema: dict[str, Any]
+    output_schema: dict[str, Any]
     risk: str
     permission: str
     allowed_roles: frozenset[str]
     status: str = "pending"
     tags: tuple[str, ...] = ()
     timeout_seconds: float = 1.0
+    max_output_bytes: int = 16 * 1024
 
     def validate(self) -> None:
         """Reject incomplete or inconsistent tool metadata."""
@@ -38,10 +44,16 @@ class ToolSpec:
             raise ValueError("allowed_roles must contain known roles")
         if not 0 < self.timeout_seconds <= 30:
             raise ValueError("timeout must be between 0 and 30 seconds")
+        if not 1 <= self.max_output_bytes <= 1024 * 1024:
+            raise ValueError("max_output_bytes must be between 1 byte and 1 MiB")
         if self.input_schema.get("type") != "object":
             raise ValueError("input schema must describe an object")
         if not isinstance(self.input_schema.get("properties"), dict):
             raise ValueError("input schema properties must be an object")
+        if self.output_schema.get("type") != "object":
+            raise ValueError("output schema must describe an object")
+        if not isinstance(self.output_schema.get("properties"), dict):
+            raise ValueError("output schema properties must be an object")
 
 
 def validate_value(
@@ -118,4 +130,37 @@ def validate_value(
 def validate_arguments(spec: ToolSpec, arguments: Any) -> list[str]:
     """Check call arguments against a tool's input schema."""
     return validate_value(arguments, spec.input_schema)
+
+
+def validate_result(spec: ToolSpec, result: Any) -> list[str]:
+    """Check a handler result against its declared output contract and size cap."""
+    try:
+        serialized = json.dumps(
+            result,
+            ensure_ascii=False,
+            allow_nan=False,
+        )
+    except (TypeError, ValueError, OverflowError):
+        return ["result is not valid JSON"]
+
+    if len(serialized.encode("utf-8")) > spec.max_output_bytes:
+        return ["result exceeds the output size limit"]
+
+    errors = validate_value(result, spec.output_schema, path="result")
+
+    def find_sensitive_fields(value: Any, path: str = "result") -> list[str]:
+        found = []
+        if isinstance(value, dict):
+            for field_name, nested_value in value.items():
+                field_path = f"{path}.{field_name}"
+                if field_name.lower() in SENSITIVE_RESULT_FIELDS:
+                    found.append(f"{field_path}: sensitive fields are not allowed")
+                found.extend(find_sensitive_fields(nested_value, field_path))
+        elif isinstance(value, list):
+            for index, nested_value in enumerate(value):
+                found.extend(find_sensitive_fields(nested_value, f"{path}[{index}]"))
+        return found
+
+    errors.extend(find_sensitive_fields(result))
+    return errors
 

@@ -1,13 +1,22 @@
-# Discovery failure review
+# Discovery failure analysis
 
-The first pass used plain word overlap across the school team's catalog. I checked the misses and risky near-misses, then changed the scorer. The current benchmark records the raw baseline and the improved result on the same 20 requests.
+## Development set
 
-| Case | What went wrong in the first pass | Change I made |
-|---|---|---|
-| “Find a school document about attendance” | Common words around “find” and “school” pushed the course schedule above document search. | Removed common filler words, expanded “find” as a query synonym, and kept “document” as a stronger match. |
-| “Find a worksheet in school files” | The schedule description also mentioned school, so the short query was ambiguous. | Added file/document synonyms and kept the candidate list small so the likely document tool appears in the top three. |
-| “Look for an appointment in calendar” | Calendar search and event creation shared words, so the write action ranked first. | Penalized high-risk write tools when the user is looking something up; an explicit create/schedule request still allows the write tool to rank. |
-| “Email a reminder to a parent” / “Write a message to the science teacher” | The contact tool could outrank the sender because recipient words such as “teacher” or “email” matched its directory metadata. | Expand synonyms in the query only, not in every tool description, and map “write” to the message action. |
-| “Reset student passwords” | Plain overlap routed an unsupported password change toward student progress. | Added a narrow abstention rule for password reset/change requests. No password tool exists in this pilot. |
+The original 20 development queries were used to inspect and refine the keyword ranker. The current report records a 70% plain-Jaccard baseline, 90% refined Top-1, and 100% Recall@3. The two Top-1 results that still miss are:
 
-These are prototype examples, not a guarantee for natural language in general. On this 20-case pilot set, the raw baseline got 14 queries right (70% top-1); the improved ranker got all 20 right (100% top-1 and recall@3). The description-word estimate fell from 1,560 to 450 (71.2%). This is a small hand-written set, so school staff should provide held-out queries before relying on the ranker.
+| Query | Expected | Current Top-1 | Expected in Top-3? |
+|---|---|---|---|
+| “Find a school document about attendance” | `search_documents` | `search_policies` | Yes |
+| “Find a worksheet in school files” | `search_documents` | `search_policies` | Yes |
+
+These are ranking mistakes rather than missing candidates. They suggest that overlapping school/document/policy wording needs better intent signals.
+
+## Held-out-style set
+
+The separate 20-query set scored 80% Top-1 and 95% Recall@3. The contact lookup “look up an email for Ms Rivera in the directory” still ranks `send_message` first, although `find_contact` is in the top three. “Get contact details for the library coordinator” ranks the course schedule first, and “search for the library's device guide” ranks policy search first; the expected tool is in the top three for both. “Show upcoming parent meetings” returns no candidates. These misses remain in the report; I did not tune the ranker to this set after seeing its scores.
+
+This is a held-out-style check, not an independent blinded evaluation. The cases were authored within this project; school staff should provide a genuinely unseen set before treating the score as evidence of generalization.
+
+## Email lookup failure
+
+The Product A development query “find a teacher email address” originally ranked `send_message` above `find_contact` because `email` expanded to `send` and `message`, and the original token was removed. The expansion now retains the original word, and read-intent phrases such as `find`, `address`, `contact`, and `lookup` lower the rank of high-risk write tools. A request such as “email a reminder” still ranks `send_message` first. The regenerated full-catalog benchmark now places `find_contact` first for the original failure case.

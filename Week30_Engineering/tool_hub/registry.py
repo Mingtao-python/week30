@@ -86,6 +86,7 @@ class ToolRegistry:
             "description": spec.description,
             "version": spec.version,
             "input_schema": spec.input_schema,
+            "output_schema": spec.output_schema,
             "risk": spec.risk,
             "permission": spec.permission,
             "status": spec.status,

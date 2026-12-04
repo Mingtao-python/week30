@@ -104,9 +104,15 @@ class ToolHubRequestHandler(BaseHTTPRequestHandler):
         """Handle a tool call or an explicit confirmation decision."""
         try:
             request_body = self.read_json_body()
+            role = str(request_body.get("role", "student"))
             actor = Actor(
                 actor_id=str(request_body.get("actor_id", "demo-user"))[:80],
-                role=str(request_body.get("role", "student")),
+                role=role,
+                scopes=frozenset(
+                    tool.permission
+                    for tool in REGISTRY.list()
+                    if role in tool.allowed_roles
+                ),
             )
 
             if self.path == "/api/call":

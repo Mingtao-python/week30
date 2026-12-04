@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import time
 import unittest
+import json
+import runpy
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -15,6 +17,7 @@ from tool_hub.discovery import discover
 from tool_hub.gateway import ToolGateway
 from tool_hub.policy import Actor
 from tool_hub.registry import RegistryError
+from tool_hub.spec import validate_result
 
 
 class ToolHubTests(unittest.TestCase):
@@ -25,9 +28,17 @@ class ToolHubTests(unittest.TestCase):
         self.audit_events = []
         self.gateway = ToolGateway(self.registry, self.audit_events)
 
-        self.teacher = Actor("teacher-1", "teacher")
-        self.student = Actor("student-1", "student")
-        self.admin = Actor("admin-1", "admin")
+        self.teacher = self._actor_for_role("teacher-1", "teacher")
+        self.student = self._actor_for_role("student-1", "student")
+        self.admin = self._actor_for_role("admin-1", "admin")
+
+    def _actor_for_role(self, actor_id: str, role: str) -> Actor:
+        scopes = frozenset(
+            tool.permission
+            for tool in self.registry.list()
+            if role in tool.allowed_roles
+        )
+        return Actor(actor_id, role, scopes)
 
     def test_catalog_has_at_least_twelve_tools(self) -> None:
         self.assertGreaterEqual(len(self.registry.list()), 12)
@@ -126,6 +137,80 @@ class ToolHubTests(unittest.TestCase):
             self.teacher,
         )
         self.assertEqual("invalid_arguments", result["kind"])
+
+    def test_handler_result_matching_output_schema_is_returned(self) -> None:
+        result = self.gateway.call(
+            "search_policies", {"query": "attendance"}, self.student
+        )
+        self.assertTrue(result["ok"])
+        self.assertEqual(["Demo policy for: attendance"], result["result"]["matches"])
+
+    def test_every_approved_handler_matches_its_output_schema(self) -> None:
+        sample_arguments = {
+            "search_documents": {"query": "safety"},
+            "search_policies": {"query": "attendance"},
+            "search_calendar": {"query": "exam"},
+            "find_contact": {"name": "Alex"},
+            "calculate": {"a": 1, "operation": "add", "b": 2},
+            "get_weather": {"city": "Madrid"},
+            "get_course_schedule": {"course": "science"},
+            "get_student_progress": {"student_id": "S1"},
+            "list_support_resources": {"topic": "study"},
+            "create_calendar_event": {
+                "title": "Review", "date": "2026-12-01", "time": "09:00"
+            },
+            "send_message": {"recipient": "teacher", "message": "Hello"},
+            "update_student_record": {
+                "student_id": "S1", "field": "note", "value": "follow up"
+            },
+            "delete_file": {"filename": "notes.txt"},
+        }
+        for spec in self.registry.list():
+            with self.subTest(tool=spec.name):
+                handler_result = self.registry.handler(spec.name)(
+                    sample_arguments[spec.name]
+                )
+                self.assertEqual([], validate_result(spec, handler_result))
+
+    def test_handler_result_missing_required_field_is_rejected(self) -> None:
+        self.registry.handlers["search_policies"] = lambda arguments: {}
+        result = self.gateway.call(
+            "search_policies", {"query": "attendance"}, self.student
+        )
+        self.assertEqual("invalid_tool_result", result["kind"])
+
+    def test_handler_result_with_wrong_field_type_is_rejected(self) -> None:
+        self.registry.handlers["search_policies"] = lambda arguments: {
+            "matches": "not a list"
+        }
+        result = self.gateway.call(
+            "search_policies", {"query": "attendance"}, self.student
+        )
+        self.assertEqual("invalid_tool_result", result["kind"])
+
+    def test_handler_result_with_sensitive_field_is_rejected(self) -> None:
+        self.registry.handlers["search_policies"] = lambda arguments: {
+            "matches": [], "password": "never expose"
+        }
+        result = self.gateway.call(
+            "search_policies", {"query": "attendance"}, self.student
+        )
+        self.assertEqual("invalid_tool_result", result["kind"])
+
+    def test_handler_result_over_size_limit_is_rejected(self) -> None:
+        tool = self.registry.get("search_policies")
+        self.registry.specs[tool.name] = replace(tool, max_output_bytes=8)
+        result = self.gateway.call(
+            "search_policies", {"query": "attendance"}, self.student
+        )
+        self.assertEqual("invalid_tool_result", result["kind"])
+
+    def test_permission_scope_is_required_even_for_an_allowed_role(self) -> None:
+        teacher_without_policy_scope = Actor("teacher-limited", "teacher", frozenset())
+        result = self.gateway.call(
+            "search_policies", {"query": "attendance"}, teacher_without_policy_scope
+        )
+        self.assertEqual("authorization", result["kind"])
 
     def test_unknown_tool_returns_a_structured_error(self) -> None:
         result = self.gateway.call(
@@ -305,10 +390,45 @@ class ToolHubTests(unittest.TestCase):
         report = evaluate(self.registry)
         self.assertEqual(20, report["query_count"])
 
+    def test_held_out_benchmark_has_twenty_separate_cases(self) -> None:
+        held_out_path = PROJECT_ROOT / "Product B" / "held_out_queries.json"
+        held_out_cases = json.loads(held_out_path.read_text(encoding="utf-8"))
+        client_module = runpy.run_path(str(PROJECT_ROOT / "Product B" / "client_demo.py"))
+        report = evaluate(
+            client_module["build_client_registry"](),
+            queries=held_out_cases,
+        )
+        self.assertEqual(20, report["query_count"])
+        self.assertIn("top3_candidate_retrieval_top1_accuracy", report)
+
+    def test_malicious_metadata_is_removed_from_discovery(self) -> None:
+        script_path = PROJECT_ROOT / "Product B" / "security_benchmark.py"
+        benchmark_module = runpy.run_path(str(script_path))
+        report = benchmark_module["evaluate_security_filter"]()
+        self.assertGreater(report["before_sandbox_allowlist"]["top1"], 0)
+        self.assertEqual(0, report["after_blocked_entry_filter"]["top1"])
+        self.assertEqual(0, report["execution_attempts"])
+
     def test_message_request_ranks_the_send_tool_first(self) -> None:
         candidates = discover(
             self.registry,
             "write a message to the science teacher",
+            role="teacher",
+        )
+        self.assertEqual("send_message", candidates[0]["name"])
+
+    def test_contact_lookup_does_not_rank_message_sending_first(self) -> None:
+        candidates = discover(
+            self.registry,
+            "find a teacher email address",
+            role="teacher",
+        )
+        self.assertEqual("find_contact", candidates[0]["name"])
+
+    def test_email_reminder_ranks_message_sending_first(self) -> None:
+        candidates = discover(
+            self.registry,
+            "email a reminder to a parent",
             role="teacher",
         )
         self.assertEqual("send_message", candidates[0]["name"])

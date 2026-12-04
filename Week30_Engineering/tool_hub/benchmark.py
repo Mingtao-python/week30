@@ -98,7 +98,7 @@ def evaluate(
     tool_by_name = {tool.name: tool for tool in approved_tools}
 
     baseline_correct = 0
-    full_list_correct = 0
+    full_catalog_retrieval_correct = 0
     top_three_correct = 0
     recall_at_three_correct = 0
     top_three_word_count = 0
@@ -123,13 +123,13 @@ def evaluate(
         full_names = [tool["name"] for tool in full_ranking]
         top_three_names = full_names[:3]
 
-        full_list_ok = _top_choice_is_correct(full_names, expected_tool)
+        full_catalog_ok = _top_choice_is_correct(full_names, expected_tool)
         top_three_ok = _top_choice_is_correct(top_three_names, expected_tool)
         recall_ok = _expected_tool_is_in_top_three(
             top_three_names, expected_tool
         )
 
-        full_list_correct += full_list_ok
+        full_catalog_retrieval_correct += full_catalog_ok
         top_three_correct += top_three_ok
         recall_at_three_correct += recall_ok
         top_three_word_count += sum(
@@ -145,9 +145,10 @@ def evaluate(
             "expected": expected_tool,
             "raw_baseline_top1": baseline_choice,
             "raw_baseline_ok": baseline_ok,
-            "top1_all": full_names[0] if full_names else None,
-            "top3": top_three_names,
-            "top1_ok": top_three_ok,
+            "full_catalog_top1": full_names[0] if full_names else None,
+            "top3_candidates": top_three_names,
+            "full_catalog_top1_ok": full_catalog_ok,
+            "top3_candidate_top1_ok": top_three_ok,
             "recall3_ok": recall_ok,
             "failure": None if top_three_ok else (
                 "missed" if not recall_ok else "ranked_below_first"
@@ -163,15 +164,23 @@ def evaluate(
     )
 
     return {
-        "method": "keyword/Jaccard with curated query synonyms and stop-word filtering",
+        "method": "deterministic keyword retrieval; full-catalog vs top-3 candidate list",
+        "interpretation": (
+            "Both conditions use the same ranker. This measures retrieval and catalog-size "
+            "reduction, not direct-all-tools vs LLM selection accuracy."
+        ),
         "query_count": query_count,
         "approved_tool_count": len(approved_tools),
         "raw_jaccard_top1_accuracy_before": _accuracy(
             baseline_correct, query_count
         ),
-        "direct_all_top1_accuracy": _accuracy(full_list_correct, query_count),
-        "dynamic_top1_accuracy": _accuracy(top_three_correct, query_count),
-        "dynamic_recall_at_3": _accuracy(
+        "full_catalog_retrieval_top1_accuracy": _accuracy(
+            full_catalog_retrieval_correct, query_count
+        ),
+        "top3_candidate_retrieval_top1_accuracy": _accuracy(
+            top_three_correct, query_count
+        ),
+        "top3_candidate_recall": _accuracy(
             recall_at_three_correct, query_count
         ),
         "estimated_words_all_tools": all_tool_words,

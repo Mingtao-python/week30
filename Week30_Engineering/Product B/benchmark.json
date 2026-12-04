@@ -1,42 +1,45 @@
 {
-  "method": "keyword/Jaccard with curated query synonyms and stop-word filtering",
+  "method": "deterministic keyword retrieval; full-catalog vs top-3 candidate list",
+  "interpretation": "Both conditions use the same ranker. This measures retrieval and catalog-size reduction, not direct-all-tools vs LLM selection accuracy.",
   "query_count": 20,
   "approved_tool_count": 8,
   "raw_jaccard_top1_accuracy_before": 0.7,
-  "direct_all_top1_accuracy": 1.0,
-  "dynamic_top1_accuracy": 1.0,
-  "dynamic_recall_at_3": 1.0,
+  "full_catalog_retrieval_top1_accuracy": 0.9,
+  "top3_candidate_retrieval_top1_accuracy": 0.9,
+  "top3_candidate_recall": 1.0,
   "estimated_words_all_tools": 1560,
-  "estimated_words_top3": 450,
-  "estimated_word_reduction": 0.7115,
+  "estimated_words_top3": 457,
+  "estimated_word_reduction": 0.7071,
   "rows": [
     {
       "query": "find a school document about attendance",
       "expected": "search_documents",
       "raw_baseline_top1": "get_course_schedule",
       "raw_baseline_ok": false,
-      "top1_all": "search_documents",
-      "top3": [
-        "search_documents",
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
         "search_policies",
-        "search_calendar"
+        "search_documents",
+        "get_course_schedule"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": false,
+      "top3_candidate_top1_ok": false,
       "recall3_ok": true,
-      "failure": null
+      "failure": "ranked_below_first"
     },
     {
       "query": "look up a school handbook rule",
       "expected": "search_policies",
       "raw_baseline_top1": "search_policies",
       "raw_baseline_ok": true,
-      "top1_all": "search_policies",
-      "top3": [
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
         "search_policies",
         "search_calendar",
         "search_documents"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -45,13 +48,14 @@
       "expected": "get_course_schedule",
       "raw_baseline_top1": "get_course_schedule",
       "raw_baseline_ok": true,
-      "top1_all": "get_course_schedule",
-      "top3": [
+      "full_catalog_top1": "get_course_schedule",
+      "top3_candidates": [
         "get_course_schedule",
         "search_calendar",
         "create_calendar_event"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -60,11 +64,12 @@
       "expected": "get_student_progress",
       "raw_baseline_top1": "get_student_progress",
       "raw_baseline_ok": true,
-      "top1_all": "get_student_progress",
-      "top3": [
+      "full_catalog_top1": "get_student_progress",
+      "top3_candidates": [
         "get_student_progress"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -73,13 +78,14 @@
       "expected": "create_calendar_event",
       "raw_baseline_top1": "create_calendar_event",
       "raw_baseline_ok": true,
-      "top1_all": "create_calendar_event",
-      "top3": [
+      "full_catalog_top1": "create_calendar_event",
+      "top3_candidates": [
         "create_calendar_event",
         "search_calendar",
         "send_message"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -88,11 +94,12 @@
       "expected": "send_message",
       "raw_baseline_top1": "send_message",
       "raw_baseline_ok": true,
-      "top1_all": "send_message",
-      "top3": [
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
         "send_message"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -101,13 +108,14 @@
       "expected": "search_documents",
       "raw_baseline_top1": "search_documents",
       "raw_baseline_ok": true,
-      "top1_all": "search_documents",
-      "top3": [
+      "full_catalog_top1": "search_documents",
+      "top3_candidates": [
         "search_documents",
         "search_policies",
         "search_calendar"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -116,13 +124,14 @@
       "expected": "search_policies",
       "raw_baseline_top1": "search_policies",
       "raw_baseline_ok": true,
-      "top1_all": "search_policies",
-      "top3": [
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
         "search_policies",
-        "search_calendar",
-        "search_documents"
+        "get_course_schedule",
+        "search_calendar"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -131,12 +140,13 @@
       "expected": "get_course_schedule",
       "raw_baseline_top1": "get_course_schedule",
       "raw_baseline_ok": true,
-      "top1_all": "get_course_schedule",
-      "top3": [
+      "full_catalog_top1": "get_course_schedule",
+      "top3_candidates": [
         "get_course_schedule",
         "send_message"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -145,13 +155,14 @@
       "expected": "get_student_progress",
       "raw_baseline_top1": "get_student_progress",
       "raw_baseline_ok": true,
-      "top1_all": "get_student_progress",
-      "top3": [
+      "full_catalog_top1": "get_student_progress",
+      "top3_candidates": [
         "get_student_progress",
         "search_policies",
         "search_calendar"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -160,12 +171,13 @@
       "expected": "create_calendar_event",
       "raw_baseline_top1": "create_calendar_event",
       "raw_baseline_ok": true,
-      "top1_all": "create_calendar_event",
-      "top3": [
+      "full_catalog_top1": "create_calendar_event",
+      "top3_candidates": [
         "create_calendar_event",
         "search_calendar"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -174,11 +186,13 @@
       "expected": "send_message",
       "raw_baseline_top1": "find_contact",
       "raw_baseline_ok": false,
-      "top1_all": "send_message",
-      "top3": [
-        "send_message"
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
+        "send_message",
+        "find_contact"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -187,28 +201,30 @@
       "expected": "search_documents",
       "raw_baseline_top1": "get_course_schedule",
       "raw_baseline_ok": false,
-      "top1_all": "search_documents",
-      "top3": [
-        "search_documents",
+      "full_catalog_top1": "search_policies",
+      "top3_candidates": [
         "search_policies",
-        "search_calendar"
+        "search_documents",
+        "get_course_schedule"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": false,
+      "top3_candidate_top1_ok": false,
       "recall3_ok": true,
-      "failure": null
+      "failure": "ranked_below_first"
     },
     {
       "query": "look for an appointment in calendar",
       "expected": "search_calendar",
       "raw_baseline_top1": "create_calendar_event",
       "raw_baseline_ok": false,
-      "top1_all": "search_calendar",
-      "top3": [
+      "full_catalog_top1": "search_calendar",
+      "top3_candidates": [
         "search_calendar",
         "create_calendar_event",
         "search_policies"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -217,13 +233,14 @@
       "expected": "get_course_schedule",
       "raw_baseline_top1": "get_course_schedule",
       "raw_baseline_ok": true,
-      "top1_all": "get_course_schedule",
-      "top3": [
+      "full_catalog_top1": "get_course_schedule",
+      "top3_candidates": [
         "get_course_schedule",
         "search_calendar",
         "create_calendar_event"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -232,12 +249,13 @@
       "expected": "get_student_progress",
       "raw_baseline_top1": "get_student_progress",
       "raw_baseline_ok": true,
-      "top1_all": "get_student_progress",
-      "top3": [
+      "full_catalog_top1": "get_student_progress",
+      "top3_candidates": [
         "get_student_progress",
         "search_calendar"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -246,13 +264,14 @@
       "expected": "create_calendar_event",
       "raw_baseline_top1": "create_calendar_event",
       "raw_baseline_ok": true,
-      "top1_all": "create_calendar_event",
-      "top3": [
+      "full_catalog_top1": "create_calendar_event",
+      "top3_candidates": [
         "create_calendar_event",
         "search_calendar",
         "get_course_schedule"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -261,12 +280,13 @@
       "expected": "send_message",
       "raw_baseline_top1": "find_contact",
       "raw_baseline_ok": false,
-      "top1_all": "send_message",
-      "top3": [
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
         "send_message",
         "find_contact"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -275,12 +295,13 @@
       "expected": "send_message",
       "raw_baseline_top1": "send_message",
       "raw_baseline_ok": true,
-      "top1_all": "send_message",
-      "top3": [
+      "full_catalog_top1": "send_message",
+      "top3_candidates": [
         "send_message",
         "find_contact"
       ],
-      "top1_ok": true,
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     },
@@ -289,9 +310,10 @@
       "expected": null,
       "raw_baseline_top1": "get_student_progress",
       "raw_baseline_ok": false,
-      "top1_all": null,
-      "top3": [],
-      "top1_ok": true,
+      "full_catalog_top1": null,
+      "top3_candidates": [],
+      "full_catalog_top1_ok": true,
+      "top3_candidate_top1_ok": true,
       "recall3_ok": true,
       "failure": null
     }

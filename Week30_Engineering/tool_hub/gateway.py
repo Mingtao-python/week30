@@ -10,7 +10,7 @@ from typing import Any, Callable
 
 from .policy import Actor, PolicyDenied, authorize
 from .registry import RegistryError, ToolRegistry
-from .spec import ToolSpec, validate_arguments
+from .spec import ToolSpec, validate_arguments, validate_result
 
 AuditSink = list[dict[str, Any]] | Callable[[dict[str, Any]], None]
 
@@ -241,7 +241,18 @@ class ToolGateway:
             # Python cannot stop a handler thread that has already started.
             executor.shutdown(wait=False, cancel_futures=True)
 
-        json.dumps(result, ensure_ascii=False, allow_nan=False)
+        result_errors = validate_result(spec, result)
+        if result_errors:
+            self._write_audit_entry(
+                actor, spec.name, spec.version, "failed",
+                request_id, "invalid_tool_result", arguments,
+            )
+            return self._error_result(
+                "invalid_tool_result",
+                request_id,
+                "Tool result did not match its output contract.",
+            )
+
         self._write_audit_entry(
             actor, spec.name, spec.version, "allowed",
             request_id, arguments=arguments,

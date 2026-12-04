@@ -16,17 +16,17 @@ Discovery, authorization and execution each have their own check. A description 
 
 Product B has 20 fixed requests with known expected tools. client_demo.py writes the detailed results to Product B/benchmark.json. The report separates top-1 accuracy and recall@3. It counts words in descriptions as a rough context-cost proxy, not an exact tokenizer measurement.
 
-The scorer is intentionally simple. On the eight-tool client pilot, the plain Jaccard baseline scored 70% top-1; the refined ranker scored 100% top-1 and recall@3 on the same 20 authored queries. The estimated description-word count fell from 1,560 to 450 (71.2%). Product A's separate 13-tool run scored 95% top-1 and 95% recall@3, with an 81.9% reduction in description words. These hand-written cases show how this scorer behaves on these examples; they do not establish live model accuracy or replace held-out school queries.
+The scorer is intentionally simple. The eight-tool development set's plain Jaccard baseline scored 70% top-1; the refined ranker scored 90% top-1 and 100% Recall@3 on the same authored 20 queries. The Product B held-out-style set scored 80% Top-1 and 95% Recall@3. The two candidate views use the same ranker, so their Top-1 values match; this measures retrieval and catalog-size reduction, not direct-all-tools versus filtered-candidate LLM selection. The estimated description-word count fell from 1,560 to 457 (70.7%). Product A's regenerated 13-tool run scored 100% Top-1 and Recall@3 after the email-intent fix, with an 81.9% reduction in estimated description words. Product B's isolated malicious-metadata ranking test changed decoy exposure from 20/20 Top-1 and Top-3 to 0/20 after blocking. These are authored prototype cases, not blinded or independently collected school data, and they do not establish live model accuracy.
 
 ## Safety and errors
 
-The gateway validates arguments before a handler can run. Only registered local functions run; an input is never treated as Python, a shell command, URL or file path. The gateway checks actor role at call time. High-risk mock actions need short-lived approval bound to the actor, operation and exact arguments. The user can decline it, and it cannot be reused. A timeout is not retried because a remote operation may have completed even if its reply was late.
+The gateway validates arguments before a handler can run, then validates the result against its declared output schema, rejects sensitive field names and enforces a size limit. Only registered local functions run; an input is never treated as Python, a shell command, URL or file path. The gateway checks both actor role and permission scope at call time. High-risk mock actions need short-lived approval bound to the actor, operation and exact arguments. The user can decline it, and it cannot be reused. A timeout is not retried because a remote operation may have completed even if its reply was late; caller timeout is not cancellation.
 
-Audit rows have a request ID, tool/version, role, decision, error category and argument hash. They do not contain raw arguments. Product A writes the log beside the app for this demo.
+Audit rows have a request ID, tool/version, role, decision, error category and argument hash. They do not contain raw arguments. Product A writes the log beside the app for this demo. It is observable but not tamper-resistant; production should use append-only or remote logging, or a verified hash chain.
 
 ## Tests
 
-The suite covers registry rules; blocked and unknown tools; discovery matches, misses and role filtering; valid and invalid arguments; authorization; confirmation, cancellation and one-time binding; audit records; timeout behavior; and the 20-query benchmark. Run it from this folder with python -m unittest discover -s tests -v.
+The suite covers registry rules; blocked and unknown tools; discovery matches, misses and role filtering; input and output contracts, output size and sensitive fields; role and scope authorization; confirmation, cancellation and one-time binding; audit records; timeout behavior; the separate held-out-style set; and the isolated ranking-only malicious-metadata comparison. Run it from this folder with python -m unittest discover -s tests -v.
 
 ## MCP comparison
 
@@ -37,4 +37,3 @@ Implementation 5/registry_observation.md records a public Registry observation a
 ## Limits
 
 This is a local teaching prototype. It has no real sign-in, durable database, school integration, credential store, rate limiter or production approval workflow. The demo lets a browser choose its role, so policy checks do not establish identity. Mock actions change no external system. A Python thread cannot be forcibly stopped after it begins running. Do not treat this code as a deployable school service.
-

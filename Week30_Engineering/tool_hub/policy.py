@@ -11,6 +11,7 @@ class Actor:
 
     actor_id: str
     role: str
+    scopes: frozenset[str] = frozenset()
 
 
 class PolicyDenied(PermissionError):
@@ -18,9 +19,11 @@ class PolicyDenied(PermissionError):
 
 
 def authorize(spec: ToolSpec, actor: Actor) -> None:
-    """Check that the caller's role is allowed by this tool."""
+    """Check both the caller's role and the required permission scope."""
     if actor.role not in ROLES:
         raise PolicyDenied("unknown role")
     if actor.role not in spec.allowed_roles:
         raise PolicyDenied("role is not allowed for this tool")
+    if spec.permission not in actor.scopes:
+        raise PolicyDenied("required permission scope is missing")
 

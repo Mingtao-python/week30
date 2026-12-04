@@ -1,0 +1,22 @@
+[
+  ["retrieve a school document about fire drills", "search_documents"],
+  ["what is the absence rule in the handbook", "search_policies"],
+  ["which events are on the school calendar this week", "search_calendar"],
+  ["look up an email for Ms Rivera in the directory", "find_contact"],
+  ["find the timetable for chemistry", "get_course_schedule"],
+  ["review the grades recorded for learner L204", "get_student_progress"],
+  ["add a parent conference to the calendar on 2026-12-10 at 15:30", "create_calendar_event"],
+  ["send a note to the guardian about tomorrow's trip", "send_message"],
+  ["search the staff safety document", "search_documents"],
+  ["find guidance about late arrivals in school rules", "search_policies"],
+  ["show calendar events for the next holiday", "search_calendar"],
+  ["get contact details for the library coordinator", "find_contact"],
+  ["what time is the algebra lesson", "get_course_schedule"],
+  ["read progress for student M18", "get_student_progress"],
+  ["create a staff briefing event for 2026-12-11 at 08:15", "create_calendar_event"],
+  ["email the coach a quick update", "send_message"],
+  ["locate the policy for borrowing tablets", "search_policies"],
+  ["search for the library's device guide", "search_documents"],
+  ["show upcoming parent meetings", "search_calendar"],
+  ["write to a family about a revised pickup time", "send_message"]
+]

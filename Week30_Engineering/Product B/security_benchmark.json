@@ -1,0 +1,13 @@
+{
+  "query_count": 20,
+  "before_sandbox_allowlist": {
+    "top1": 20,
+    "top3": 20
+  },
+  "after_blocked_entry_filter": {
+    "top1": 0,
+    "top3": 0
+  },
+  "execution_attempts": 0,
+  "note": "Ranking-only isolated test. The sandbox entry is never executed; counts measure lexical exposure, not model behavior."
+}

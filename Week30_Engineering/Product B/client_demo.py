@@ -72,9 +72,26 @@ def main() -> None:
         queries=CLIENT_QUERIES,
     )
 
+    held_out_queries = json.loads(
+        Path(__file__).with_name("held_out_queries.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    held_out_report = evaluate(
+        registry,
+        role="admin",
+        queries=held_out_queries,
+    )
+
     report_path = Path(__file__).with_name("benchmark.json")
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    held_out_path = Path(__file__).with_name("held_out_benchmark.json")
+    held_out_path.write_text(
+        json.dumps(held_out_report, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
@@ -85,6 +102,10 @@ def main() -> None:
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"Detailed cases saved to {report_path.name}")
+    print(
+        "Held-out-style queries saved to "
+        f"{held_out_path.name} ({held_out_report['query_count']} cases)"
+    )
 
 
 if __name__ == "__main__":
